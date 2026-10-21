@@ -25,9 +25,34 @@ const initialCards = [
   },
 ];
 
-initialCards.forEach((card) => {
-  console.log(card.name);
-});
+const cardTemplate = document.querySelector("#card-template");
+
+function getCardElement(
+  name = "Lugar sem nome",
+  link = "./images/placeholder.jpg",
+) {
+  const cardElement = cardTemplate.content
+    .querySelector(".card")
+    .cloneNode(true);
+
+  const cardTitle = cardElement.querySelector(".card__title");
+  const cardImage = cardElement.querySelector(".card__image");
+
+  cardTitle.textContent = name;
+  cardImage.src = link;
+  cardImage.alt = name;
+
+  return cardElement;
+}
+
+function renderCard(name, link, container) {
+  const cardElement = getCardElement(name, link);
+
+  addCardListeners(cardElement);
+  container.append(cardElement);
+}
+
+const cardsContainer = document.querySelector(".cards__list");
 
 const editButton = document.querySelector(".profile__edit-button");
 const editPopup = document.querySelector("#edit-popup");
@@ -45,14 +70,14 @@ editButton.addEventListener("click", () => {
   nameInput.value = profileTitle.textContent;
   descriptionInput.value = profileDescription.textContent;
 
-  editPopup.classList.add("popup_is-opened");
+  openModal(editPopup);
 });
 
 const addButton = document.querySelector(".profile__add-button");
 const newCardPopup = document.querySelector("#new-card-popup");
 
 addButton.addEventListener("click", () => {
-  newCardPopup.classList.add("popup_is-opened");
+  openModal(newCardPopup);
 });
 
 editForm.addEventListener("submit", (event) => {
@@ -61,7 +86,7 @@ editForm.addEventListener("submit", (event) => {
   profileTitle.textContent = nameInput.value;
   profileDescription.textContent = descriptionInput.value;
 
-  editPopup.classList.remove("popup_is-opened");
+  closeModal(editPopup);
 });
 
 const closeButtons = document.querySelectorAll(".popup__close");
@@ -69,10 +94,9 @@ const closeButtons = document.querySelectorAll(".popup__close");
 closeButtons.forEach((button) => {
   button.addEventListener("click", () => {
     const popup = button.closest(".popup");
-    popup.classList.remove("popup_is-opened");
+    closeModal(popup);
   });
 });
-
 const imagePopup = document.querySelector("#image-popup");
 const imagePopupImage = imagePopup.querySelector(".popup__image");
 const imagePopupCaption = imagePopup.querySelector(".popup__caption");
@@ -95,7 +119,7 @@ function addCardListeners(card) {
     imagePopupImage.alt = cardImage.alt;
     imagePopupCaption.textContent = cardImage.alt;
 
-    imagePopup.classList.add("popup_is-opened");
+    openModal(imagePopup);
   });
 }
 
@@ -103,23 +127,34 @@ const cardNameInput = document.querySelector(".popup__input_type_card-name");
 
 const cardLinkInput = document.querySelector(".popup__input_type_url");
 
-document.querySelectorAll(".card").forEach((card) => {
-  addCardListeners(card);
-});
-
 const newCardForm = document.querySelector("#new-card-form");
 const cardsList = document.querySelector(".cards__list");
 
-newCardForm.addEventListener("submit", (event) => {
+function handleCardFormSubmit(event) {
   event.preventDefault();
 
-  const card = document.createElement("li");
-  card.classList.add("card");
+  const name = cardNameInput.value;
+  const link = cardLinkInput.value;
 
-  cardsList.prepend(card);
+  const cardElement = getCardElement(name, link);
 
-  addCardListeners(card);
+  addCardListeners(cardElement);
+  cardsList.prepend(cardElement);
 
   newCardForm.reset();
-  newCardPopup.classList.remove("popup_is-opened");
+  closeModal(newCardPopup);
+}
+
+newCardForm.addEventListener("submit", handleCardFormSubmit);
+
+function openModal(popup) {
+  popup.classList.add("popup_is-opened");
+}
+
+function closeModal(popup) {
+  popup.classList.remove("popup_is-opened");
+}
+
+initialCards.forEach(function (item) {
+  renderCard(item.name, item.link, cardsContainer);
 });
