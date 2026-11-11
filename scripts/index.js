@@ -27,10 +27,7 @@ const initialCards = [
 
 const cardTemplate = document.querySelector("#card-template");
 
-function getCardElement(
-  name = "Lugar sem nome",
-  link = "./images/placeholder.jpg",
-) {
+function getCardElement(name, link) {
   const cardElement = cardTemplate.content
     .querySelector(".card")
     .cloneNode(true);
@@ -70,6 +67,8 @@ editButton.addEventListener("click", () => {
   nameInput.value = profileTitle.textContent;
   descriptionInput.value = profileDescription.textContent;
 
+  resetValidation(editForm);
+
   openModal(editPopup);
 });
 
@@ -77,11 +76,19 @@ const addButton = document.querySelector(".profile__add-button");
 const newCardPopup = document.querySelector("#new-card-popup");
 
 addButton.addEventListener("click", () => {
+  newCardForm.reset();
+
+  resetValidation(newCardForm);
+
   openModal(newCardPopup);
 });
 
 editForm.addEventListener("submit", (event) => {
   event.preventDefault();
+
+  if (hasInvalidInput(inputList)) {
+    return;
+  }
 
   profileTitle.textContent = nameInput.value;
   profileDescription.textContent = descriptionInput.value;
@@ -133,6 +140,12 @@ const cardsList = document.querySelector(".cards__list");
 function handleCardFormSubmit(event) {
   event.preventDefault();
 
+  const inputList = Array.from(newCardForm.querySelectorAll(".popup__input"));
+
+  if (hasInvalidInput(inputList)) {
+    return;
+  }
+
   const name = cardNameInput.value;
   const link = cardLinkInput.value;
 
@@ -142,6 +155,8 @@ function handleCardFormSubmit(event) {
   cardsList.prepend(cardElement);
 
   newCardForm.reset();
+  resetValidation(newCardForm);
+
   closeModal(newCardPopup);
 }
 
@@ -158,3 +173,110 @@ function closeModal(popup) {
 initialCards.forEach(function (item) {
   renderCard(item.name, item.link, cardsContainer);
 });
+
+const formElement = document.querySelector("#edit-profile-form");
+
+const inputList = Array.from(formElement.querySelectorAll(".popup__input"));
+
+const submitButton = formElement.querySelector(".popup__button");
+
+function showInputError(formElement, inputElement, errorMessage) {
+  const errorElement = formElement.querySelector(`#${inputElement.id}-error`);
+
+  inputElement.classList.add("popup__input_type_error");
+
+  errorElement.textContent = errorMessage;
+
+  errorElement.classList.add("popup__error_visible");
+}
+
+function hideInputError(formElement, inputElement) {
+  const errorElement = formElement.querySelector(`#${inputElement.id}-error`);
+
+  inputElement.classList.remove("popup__input_type_error");
+
+  errorElement.textContent = "";
+
+  errorElement.classList.remove("popup__error_visible");
+}
+
+function checkInputValidity(formElement, inputElement) {
+  if (!inputElement.validity.valid) {
+    showInputError(formElement, inputElement, inputElement.validationMessage);
+  } else {
+    hideInputError(formElement, inputElement);
+  }
+}
+
+function hasInvalidInput(inputList) {
+  return inputList.some((inputElement) => {
+    return !inputElement.validity.valid;
+  });
+}
+
+function toggleButtonState(inputList, buttonElement) {
+  if (hasInvalidInput(inputList)) {
+    buttonElement.disabled = true;
+    buttonElement.classList.add("popup__button_disabled");
+  } else {
+    buttonElement.disabled = false;
+    buttonElement.classList.remove("popup__button_disabled");
+  }
+}
+
+function setEventListeners(formElement) {
+  const inputList = Array.from(formElement.querySelectorAll(".popup__input"));
+
+  const buttonElement = formElement.querySelector(".popup__button");
+
+  toggleButtonState(inputList, buttonElement);
+
+  inputList.forEach((inputElement) => {
+    inputElement.addEventListener("input", () => {
+      checkInputValidity(formElement, inputElement);
+
+      toggleButtonState(inputList, buttonElement);
+    });
+  });
+}
+
+setEventListeners(formElement);
+
+setEventListeners(newCardForm);
+
+const popups = document.querySelectorAll(".popup");
+
+popups.forEach((popup) => {
+  popup.addEventListener("click", (event) => {
+    if (event.target === popup) {
+      closeModal(popup);
+    }
+  });
+});
+
+function handleEscClose(event) {
+  if (event.key === "Escape") {
+    const openedPopup = document.querySelector(".popup_is-opened");
+
+    if (openedPopup) {
+      closeModal(openedPopup);
+    }
+  }
+}
+
+document.addEventListener("keydown", handleEscClose);
+
+//desafio Extra:
+
+function resetValidation(formElement) {
+  const inputList = Array.from(formElement.querySelectorAll(".popup__input"));
+
+  const buttonElement = formElement.querySelector(".popup__button");
+
+  inputList.forEach((inputElement) => {
+    hideInputError(formElement, inputElement);
+  });
+
+  buttonElement.disabled = true;
+  buttonElement.classList.add("popup__button_disabled");
+}

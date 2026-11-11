@@ -35,29 +35,29 @@
           ></button>
         </section>
         <section class="cards page__section">
-          <ul class="cards__list">
+          <ul class="cards__list"></ul>
         </section>
-            <template id="card-template">
-  <li class="card">
-    <img class="card__image" src="" alt="" />
+        <template id="card-template">
+          <li class="card">
+            <img class="card__image" src="" alt="" />
+            <button
+              aria-label="Excluir cartão"
+              class="card__delete-button"
+              type="button"
+            ></button>
+            <div class="card__description">
+              <h2 class="card__title"></h2>
               <button
-                aria-label="Excluir cartão"
-                class="card__delete-button"
+                aria-label="Botão de curtir"
+                class="card__like-button"
                 type="button"
               ></button>
-              <div class="card__description">
-                <h2 class="card__title"></h2>
-                <button
-                  aria-label="Botão de curtir"
-                  class="card__like-button"
-                  type="button"
-                ></button>
-              </div>
-            </li>
-            </template>
+            </div>
+          </li>
+        </template>
       </main>
       <footer class="footer page__section">
-        <p class="footer__copyright">© 2025 Around The U.S.</p>
+        <p class="footer__copyright">© 2026 Around The U.S.</p>
       </footer>
       <div class="popup" id="edit-popup">
         <div class="popup__content">
@@ -67,20 +67,42 @@
             type="button"
           ></button>
           <h3 class="popup__title">Editar perfil</h3>
-          <form class="popup__form" id="edit-profile-form">
-            <input
-              class="popup__input popup__input_type_name"
-              name="name"
-              placeholder="Nome"
-              type="text"
-            />
-            <input
-              class="popup__input popup__input_type_description"
-              name="description"
-              placeholder="Sobre mim"
-              type="text"
-            />
-            <button class="button popup__button" type="submit">Salvar</button>
+          <form class="popup__form" id="edit-profile-form" novalidate>
+            <label class="popup__field">
+              <input
+                class="popup__input popup__input_type_name"
+                id="profile-name"
+                name="name"
+                placeholder="Nome"
+                type="text"
+                required
+                minlength="2"
+                maxlength="40"
+              />
+              <span class="popup__error" id="profile-name-error"></span>
+            </label>
+
+            <label class="popup__field">
+              <input
+                class="popup__input popup__input_type_description"
+                id="profile-description"
+                name="description"
+                placeholder="Sobre mim"
+                type="text"
+                required
+                minlength="2"
+                maxlength="200"
+              />
+              <span class="popup__error" id="profile-description-error"></span>
+            </label>
+
+            <button
+              class="button popup__button popup__button_disabled"
+              type="submit"
+              disabled
+            >
+              Salvar
+            </button>
           </form>
         </div>
       </div>
@@ -92,22 +114,40 @@
             type="button"
           ></button>
           <h3 class="popup__title">Novo local</h3>
-          <form class="popup__form" id="new-card-form">
-            <input
-              class="popup__input popup__input_type_card-name"
-              name="place-name"
-              placeholder="Título"
-              required
-              type="text"
-            />
-            <input
-              class="popup__input popup__input_type_url"
-              name="link"
-              placeholder="Link de Imagem"
-              required
-              type="url"
-            />
-            <button class="button popup__button" type="submit">Criar</button>
+          <form class="popup__form" id="new-card-form" novalidate>
+            <label class="popup__field">
+              <input
+                class="popup__input popup__input_type_card-name"
+                id="place-name"
+                name="place-name"
+                placeholder="Título"
+                type="text"
+                required
+                minlength="2"
+                maxlength="30"
+              />
+              <span class="popup__error" id="place-name-error"></span>
+            </label>
+
+            <label class="popup__field">
+              <input
+                class="popup__input popup__input_type_url"
+                id="card-image-link"
+                name="link"
+                placeholder="Link de Imagem"
+                type="url"
+                required
+              />
+              <span class="popup__error" id="card-image-link-error"></span>
+            </label>
+
+            <button
+              class="button popup__button popup__button_disabled"
+              type="submit"
+              disabled
+            >
+              Criar
+            </button>
           </form>
         </div>
       </div>
