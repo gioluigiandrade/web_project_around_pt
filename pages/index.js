@@ -1,5 +1,9 @@
-import Card from "./Card.js";
-import FormValidator from "./FormValidator.js";
+import Card from "../components/Card.js";
+import FormValidator from "../components/FormValidator.js";
+import Section from "../components/Section.js";
+import UserInfo from "../components/UserInfo.js";
+import PopupWithForm from "../components/PopupWithForm.js";
+import PopupWithImage from "../components/PopupWithImage.js";
 
 // Dados iniciais dos cartões
 const initialCards = [
@@ -40,11 +44,11 @@ const validationConfig = {
 
 // Elementos dos cartões
 const cardTemplate = "#card-template";
-const cardsContainer = document.querySelector(".cards__list");
+// const cardsContainer = document.querySelector(".cards__list");
 
 // Elementos do perfil
 const editButton = document.querySelector(".profile__edit-button");
-const editPopup = document.querySelector("#edit-popup");
+// const editPopup = document.querySelector("#edit-popup");
 const editForm = document.querySelector("#edit-profile-form");
 
 const profileTitle = document.querySelector(".profile__title");
@@ -57,32 +61,109 @@ const descriptionInput = document.querySelector(
 
 // Elementos do formulário de novo cartão
 const addButton = document.querySelector(".profile__add-button");
-const newCardPopup = document.querySelector("#new-card-popup");
+// const newCardPopup = document.querySelector("#new-card-popup");
 const newCardForm = document.querySelector("#new-card-form");
 
 const cardNameInput = document.querySelector(".popup__input_type_card-name");
 const cardLinkInput = document.querySelector(".popup__input_type_url");
 
 // Elementos dos pop-ups
-const closeButtons = document.querySelectorAll(".popup__close");
-const popups = document.querySelectorAll(".popup");
+// const closeButtons = document.querySelectorAll(".popup__close");
+// const popups = document.querySelectorAll(".popup");
 
 // Funções para abrir e fechar pop-ups
-function openModal(popup) {
-  popup.classList.add("popup_is-opened");
-}
+// function openModal(popup) {
+//   popup.classList.add("popup_is-opened");
+// }
 
-function closeModal(popup) {
-  popup.classList.remove("popup_is-opened");
-}
+// function closeModal(popup) {
+//   popup.classList.remove("popup_is-opened");
+// }
 
 // Criar e renderizar os cartões iniciais
-initialCards.forEach((item) => {
-  const card = new Card(item, cardTemplate);
-  const cardElement = card.getView();
 
-  cardsContainer.append(cardElement);
+// initialCards.forEach((item) => {
+//   const card = new Card(item, cardTemplate);
+//   const cardElement = card.getView();
+
+//   cardsContainer.append(cardElement);
+// });
+
+// Section
+const cardsList = new Section(
+  {
+    items: initialCards,
+    renderer: (data) => {
+      const card = new Card(data, cardTemplate);
+      const cardElement = card.getView();
+      cardsList.addItem(cardElement);
+    },
+  },
+  ".cards__list",
+);
+
+cardsList.renderItems();
+
+// UserInfo
+const userInfo = new UserInfo({
+  userNameSelector: ".profile__title",
+  userAboutSelector: ".profile__description",
 });
+
+console.log(userInfo.getUserInfo());
+
+// Popup - já foi herdada
+// const popup = new Popup({
+//   popupSelector: ".popup",
+// });
+
+// popup.setEventListeners();
+
+// PopupWithForm - Criação de perfil
+const editPopup = new PopupWithForm(
+  {
+    popupSelector: "#edit-popup",
+  },
+  (inputValues) => {
+    userInfo.setUserInfo({
+      name: inputValues.name,
+      about: inputValues.description,
+    });
+  },
+);
+
+editPopup.setEventListeners();
+
+// PopupWithForm - Criação de Cartões
+
+const newCardPopup = new PopupWithForm(
+  {
+    popupSelector: "#new-card-popup",
+  },
+  (inputValues) => {
+    const cardData = {
+      name: inputValues["place-name"],
+      link: inputValues.link,
+    };
+
+    const card = new Card(cardData, "#card-template", (imageData) => {
+      imagePopup.open(imageData);
+    });
+
+    const cardElement = card.getView();
+
+    cardsList.prependItem(cardElement);
+  },
+);
+
+newCardPopup.setEventListeners();
+
+// PopupWithImage
+const imagePopup = new PopupWithImage({
+  popupSelector: "#image-popup",
+});
+
+imagePopup.setEventListeners();
 
 // Instâncias de validação dos formulários
 const editFormValidator = new FormValidator(validationConfig, editForm);
@@ -98,7 +179,7 @@ editButton.addEventListener("click", () => {
 
   editFormValidator.resetValidation();
 
-  openModal(editPopup);
+  editPopup.open();
 });
 
 // Abrir pop-up de criação de cartão
@@ -107,7 +188,7 @@ addButton.addEventListener("click", () => {
 
   newCardFormValidator.resetValidation();
 
-  openModal(newCardPopup);
+  newCardPopup.open();
 });
 
 // Salvar alterações do perfil
@@ -146,32 +227,4 @@ newCardForm.addEventListener("submit", (event) => {
   newCardFormValidator.resetValidation();
 
   closeModal(newCardPopup);
-});
-
-// Fechar pop-ups pelos botões de fechar
-closeButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    const popup = button.closest(".popup");
-    closeModal(popup);
-  });
-});
-
-// Fechar pop-ups ao clicar fora do conteúdo
-popups.forEach((popup) => {
-  popup.addEventListener("click", (event) => {
-    if (event.target === popup) {
-      closeModal(popup);
-    }
-  });
-});
-
-// Fechar pop-ups com a tecla Escape
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    const openedPopup = document.querySelector(".popup_is-opened");
-
-    if (openedPopup) {
-      closeModal(openedPopup);
-    }
-  }
 });

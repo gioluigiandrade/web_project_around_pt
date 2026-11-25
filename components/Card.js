@@ -1,8 +1,9 @@
 export default class Card {
-  constructor(data, cardSelector) {
+  constructor(data, cardSelector, handleCardClick) {
     this._name = data.name;
     this._link = data.link;
     this._cardSelector = cardSelector;
+    this._handleCardClick = handleCardClick;
   }
 
   _getTemplate() {
@@ -24,18 +25,6 @@ export default class Card {
     this._element.remove();
   }
 
-  _handleImageClick() {
-    const imagePopup = document.querySelector("#image-popup");
-    const imagePopupImage = imagePopup.querySelector(".popup__image");
-    const imagePopupCaption = imagePopup.querySelector(".popup__caption");
-
-    imagePopupImage.src = this._link;
-    imagePopupImage.alt = this._name;
-    imagePopupCaption.textContent = this._name;
-
-    imagePopup.classList.add("popup_is-opened");
-  }
-
   _setEventListeners() {
     this._element
       .querySelector(".card__like-button")
@@ -52,7 +41,10 @@ export default class Card {
     this._element
       .querySelector(".card__image")
       .addEventListener("click", () => {
-        this._handleImageClick();
+        this._handleCardClick({
+          name: this._name,
+          link: this._link,
+        });
       });
   }
 
