@@ -94,7 +94,10 @@ const cardsList = new Section(
   {
     items: initialCards,
     renderer: (data) => {
-      const card = new Card(data, cardTemplate);
+      const card = new Card(data, cardTemplate, (imageData) => {
+        imagePopup.open(imageData);
+      });
+
       const cardElement = card.getView();
       cardsList.addItem(cardElement);
     },
