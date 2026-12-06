@@ -1,4 +1,9 @@
-import { getUserInfo, getInitialCards } from "../pages/api.js";
+import {
+  getUserInfo,
+  getInitialCards,
+  updateUserInfo,
+  addNewCard,
+} from "../api.js";
 import Card from "../components/Card.js";
 import FormValidator from "../components/FormValidator.js";
 import Section from "../components/Section.js";
@@ -130,6 +135,7 @@ const userInfo = new UserInfo({
 });
 
 // ID do utilizador
+
 let currentUserId;
 
 // Elemento da fotografia do perfil
@@ -157,20 +163,43 @@ getUserInfo()
 
 // popup.setEventListeners();
 
-// PopupWithForm - Criação de perfil
+// // PopupWithForm - Criação de perfil
+// const editPopup = new PopupWithForm(
+//   {
+//     popupSelector: "#edit-popup",
+//   },
+//   (inputValues) => {
+//     userInfo.setUserInfo({
+//       name: inputValues.name,
+//       about: inputValues.description,
+//     });
+//   },
+// );
+
+// editPopup.setEventListeners();
+
+// PopupWithForm - Edição de perfil
 const editPopup = new PopupWithForm(
   {
     popupSelector: "#edit-popup",
   },
   (inputValues) => {
-    userInfo.setUserInfo({
+    updateUserInfo({
       name: inputValues.name,
       about: inputValues.description,
-    });
+    })
+      .then((updatedUser) => {
+        userInfo.setUserInfo({
+          name: updatedUser.name,
+          about: updatedUser.about,
+        });
+        editPopup.close();
+      })
+      .catch((err) => {
+        console.error("Erro ao atualizar perfil:", err);
+      });
   },
 );
-
-editPopup.setEventListeners();
 
 // PopupWithForm - Criação de Cartões
 
