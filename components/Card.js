@@ -2,6 +2,8 @@ export default class Card {
   constructor(data, cardSelector, handleCardClick) {
     this._name = data.name;
     this._link = data.link;
+    this._id = data._id;
+    this._isLiked = data.isLiked;
     this._cardSelector = cardSelector;
     this._handleCardClick = handleCardClick;
   }
@@ -53,10 +55,15 @@ export default class Card {
 
     const cardTitle = this._element.querySelector(".card__title");
     const cardImage = this._element.querySelector(".card__image");
+    const likeButton = this._element.querySelector(".card__like-button");
 
     cardTitle.textContent = this._name;
     cardImage.src = this._link;
     cardImage.alt = this._name;
+
+    if (this._isLiked) {
+      likeButton.classList.add("card__like-button_is-active");
+    }
 
     this._setEventListeners();
 

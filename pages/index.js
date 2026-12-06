@@ -1,3 +1,4 @@
+import { getUserInfo, getInitialCards } from "../pages/api.js";
 import Card from "../components/Card.js";
 import FormValidator from "../components/FormValidator.js";
 import Section from "../components/Section.js";
@@ -6,32 +7,32 @@ import PopupWithForm from "../components/PopupWithForm.js";
 import PopupWithImage from "../components/PopupWithImage.js";
 
 // Dados iniciais dos cartões
-const initialCards = [
-  {
-    name: "Vale de Yosemite",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_yosemite.jpg",
-  },
-  {
-    name: "Lago Louise",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_lake-louise.jpg",
-  },
-  {
-    name: "Montanhas Carecas",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_bald-mountains.jpg",
-  },
-  {
-    name: "Latemar",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_latemar.jpg",
-  },
-  {
-    name: "Parque Nacional Vanoise",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_vanoise.jpg",
-  },
-  {
-    name: "Lago di Braies",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_lago.jpg",
-  },
-];
+// const initialCards = [
+//   {
+//     name: "Vale de Yosemite",
+//     link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_yosemite.jpg",
+//   },
+//   {
+//     name: "Lago Louise",
+//     link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_lake-louise.jpg",
+//   },
+//   {
+//     name: "Montanhas Carecas",
+//     link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_bald-mountains.jpg",
+//   },
+//   {
+//     name: "Latemar",
+//     link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_latemar.jpg",
+//   },
+//   {
+//     name: "Parque Nacional Vanoise",
+//     link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_vanoise.jpg",
+//   },
+//   {
+//     name: "Lago di Braies",
+//     link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_lago.jpg",
+//   },
+// ];
 
 // Configuração da validação
 const validationConfig = {
@@ -89,23 +90,38 @@ const cardLinkInput = document.querySelector(".popup__input_type_url");
 //   cardsContainer.append(cardElement);
 // });
 
+// PopupWithImage
+const imagePopup = new PopupWithImage({
+  popupSelector: "#image-popup",
+});
+
+imagePopup.setEventListeners();
+
 // Section
-const cardsList = new Section(
-  {
-    items: initialCards,
-    renderer: (data) => {
-      const card = new Card(data, cardTemplate, (imageData) => {
-        imagePopup.open(imageData);
-      });
+let cardsList;
 
-      const cardElement = card.getView();
-      cardsList.addItem(cardElement);
-    },
-  },
-  ".cards__list",
-);
+getInitialCards()
+  .then((cards) => {
+    cardsList = new Section(
+      {
+        items: cards,
+        renderer: (data) => {
+          const card = new Card(data, cardTemplate, (imageData) => {
+            imagePopup.open(imageData);
+          });
 
-cardsList.renderItems();
+          const cardElement = card.getView();
+          cardsList.addItem(cardElement);
+        },
+      },
+      ".cards__list",
+    );
+
+    cardsList.renderItems();
+  })
+  .catch((err) => {
+    console.error("Erro ao carregar cartões:", err);
+  });
 
 // UserInfo
 const userInfo = new UserInfo({
@@ -113,7 +129,26 @@ const userInfo = new UserInfo({
   userAboutSelector: ".profile__description",
 });
 
-console.log(userInfo.getUserInfo());
+// ID do utilizador
+let currentUserId;
+
+// Elemento da fotografia do perfil
+const profileAvatar = document.querySelector(".profile__image");
+
+// Buscar informações do utilizador no servidor
+getUserInfo()
+  .then((userData) => {
+    userInfo.setUserInfo({
+      name: userData.name,
+      about: userData.about,
+    });
+
+    profileAvatar.src = userData.avatar;
+    currentUserId = userData._id;
+  })
+  .catch((err) => {
+    console.error("Erro ao carregar informações do utilizador:", err);
+  });
 
 // Popup - já foi herdada
 // const popup = new Popup({
@@ -161,13 +196,6 @@ const newCardPopup = new PopupWithForm(
 
 newCardPopup.setEventListeners();
 
-// PopupWithImage
-const imagePopup = new PopupWithImage({
-  popupSelector: "#image-popup",
-});
-
-imagePopup.setEventListeners();
-
 // Instâncias de validação dos formulários
 const editFormValidator = new FormValidator(validationConfig, editForm);
 const newCardFormValidator = new FormValidator(validationConfig, newCardForm);
@@ -195,39 +223,39 @@ addButton.addEventListener("click", () => {
 });
 
 // Salvar alterações do perfil
-editForm.addEventListener("submit", (event) => {
-  event.preventDefault();
+// editForm.addEventListener("submit", (event) => {
+//   event.preventDefault();
 
-  if (!editForm.checkValidity()) {
-    return;
-  }
+//   if (!editForm.checkValidity()) {
+//     return;
+//   }
 
-  profileTitle.textContent = nameInput.value;
-  profileDescription.textContent = descriptionInput.value;
+//   profileTitle.textContent = nameInput.value;
+//   profileDescription.textContent = descriptionInput.value;
 
-  closeModal(editPopup);
-});
+//   closeModal(editPopup);
+// });
 
-// Criar novo cartão
-newCardForm.addEventListener("submit", (event) => {
-  event.preventDefault();
+// // Criar novo cartão
+// newCardForm.addEventListener("submit", (event) => {
+//   event.preventDefault();
 
-  if (!newCardForm.checkValidity()) {
-    return;
-  }
+//   if (!newCardForm.checkValidity()) {
+//     return;
+//   }
 
-  const cardData = {
-    name: cardNameInput.value,
-    link: cardLinkInput.value,
-  };
+//   const cardData = {
+//     name: cardNameInput.value,
+//     link: cardLinkInput.value,
+//   };
 
-  const card = new Card(cardData, cardTemplate);
-  const cardElement = card.getView();
+//   const card = new Card(cardData, cardTemplate);
+//   const cardElement = card.getView();
 
-  cardsContainer.prepend(cardElement);
+//   cardsContainer.prepend(cardElement);
 
-  newCardForm.reset();
-  newCardFormValidator.resetValidation();
+//   newCardForm.reset();
+//   newCardFormValidator.resetValidation();
 
-  closeModal(newCardPopup);
-});
+//   closeModal(newCardPopup);
+// });
