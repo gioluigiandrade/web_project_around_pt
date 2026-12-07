@@ -18,7 +18,19 @@
       </header>
       <main class="content">
         <section class="profile page__section">
-          <img class="profile__image" src="./images/avatar.jpg" alt="Avatar" />
+          <div class="profile__avatar-container">
+            <img
+              class="profile__image"
+              src="./images/avatar.jpg"
+              alt="Avatar"
+            />
+            <button
+              aria-label="Editar foto de perfil"
+              class="profile__avatar-edit-button"
+              type="button"
+            ></button>
+          </div>
+
           <div class="profile__info">
             <h1 class="profile__title">Jacques Cousteau</h1>
             <button
@@ -160,6 +172,55 @@
           ></button>
           <img alt="" class="popup__image" src="#" />
           <p class="popup__caption"></p>
+        </div>
+      </div>
+      <div class="popup" id="delete-card-popup">
+        <div class="popup__content popup__content_type_confirm">
+          <button
+            aria-label="Fechar pop-up"
+            class="popup__close"
+            type="button"
+          ></button>
+          <h3 class="popup__title">Tem certeza?</h3>
+          <form class="popup__form" id="delete-card-form" novalidate>
+            <button
+              class="button popup__button popup__button_type_confirm"
+              type="submit"
+            >
+              Sim
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="popup" id="avatar-popup">
+        <div class="popup__content popup__content_type_avatar">
+          <button
+            aria-label="Fechar pop-up"
+            class="popup__close"
+            type="button"
+          ></button>
+          <h3 class="popup__title">Alterar a foto do perfil</h3>
+          <form class="popup__form" id="avatar-form" novalidate>
+            <label class="popup__field">
+              <input
+                class="popup__input popup__input_type_url"
+                id="avatar-link"
+                name="avatar"
+                placeholder="Link da imagem"
+                type="url"
+                required
+              />
+              <span class="popup__error" id="avatar-link-error"></span>
+            </label>
+            <button
+              class="button popup__button popup__button_disabled"
+              type="submit"
+              disabled
+            >
+              Salvar
+            </button>
+          </form>
         </div>
       </div>
     </div>

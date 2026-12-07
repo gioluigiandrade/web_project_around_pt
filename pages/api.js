@@ -51,3 +51,37 @@ export function addNewCard({ name, link }) {
     }),
   }).then(checkResponse);
 }
+
+// Curtir um cartão (PUT)
+export function likeCard(cardId) {
+  return fetch(`${config.baseUrl}/cards/${cardId}/likes`, {
+    method: "PUT",
+    headers: config.headers,
+  }).then(checkResponse);
+}
+
+// Remover curtida de um cartão (DELETE)
+export function unlikeCard(cardId) {
+  return fetch(`${config.baseUrl}/cards/${cardId}/likes`, {
+    method: "DELETE",
+    headers: config.headers,
+  }).then(checkResponse);
+}
+// Excluir um cartão do servidor (DELETE)
+export function deleteCard(cardId) {
+  return fetch(`${config.baseUrl}/cards/${cardId}`, {
+    method: "DELETE",
+    headers: config.headers,
+  }).then(checkResponse);
+}
+
+// Atualizar a foto de perfil (PATCH)
+export function updateUserAvatar(avatarUrl) {
+  return fetch(`${config.baseUrl}/users/me/avatar`, {
+    method: "PATCH",
+    headers: config.headers,
+    body: JSON.stringify({
+      avatar: avatarUrl,
+    }),
+  }).then(checkResponse);
+}
